@@ -1,0 +1,123 @@
+--[[
+╔══════════════════════════════════════════════════════╗
+║           GOD MODE PRO - Mr X Edition              ║
+║         CANNOT DIE - SOURCE CODE FIX               ║
+║              Red vs Blue Plane Wars                ║
+╚══════════════════════════════════════════════════════╝
+--]]
+
+if not game:IsLoaded() then game.Loaded:Wait() end
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local godModeEnabled = false
+
+local function applyGodMode()
+    local char = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+    local humanoid = char:WaitForChild("Humanoid")
+    
+    humanoid.MaxHealth = math.huge
+    humanoid.Health = math.huge
+    
+    humanoid:GetPropertyChangedSignal("Health"):Connect(function()
+        if godModeEnabled and humanoid.Health < humanoid.MaxHealth then
+            humanoid.Health = humanoid.MaxHealth
+        end
+    end)
+end
+
+-- UI
+local SG = Instance.new("ScreenGui")
+SG.Name = "MrX_GodPro"
+SG.Parent = (gethui and gethui()) or game:GetService("CoreGui")
+SG.ResetOnSpawn = false
+
+local F = Instance.new("Frame")
+F.Parent = SG
+F.BackgroundColor3 = Color3.fromRGB(25,25,25)
+F.Position = UDim2.new(0.5,-90,0.5,-45)
+F.Size = UDim2.new(0,180,0,85)
+
+Instance.new("UICorner",F).CornerRadius = UDim.new(0,10)
+local S = Instance.new("UIStroke",F)
+S.Color = Color3.fromRGB(255,255,255)
+S.Thickness = 2
+
+local T = Instance.new("TextLabel")
+T.Parent = F
+T.BackgroundTransparency = 1
+T.Size = UDim2.new(1,0,0,22)
+T.Text = "👻 Mr X - GOD PRO"
+T.TextColor3 = Color3.fromRGB(255,255,255)
+T.Font = Enum.Font.GothamBold
+T.TextSize = 12
+
+local B = Instance.new("TextButton")
+B.Parent = F
+B.BackgroundColor3 = Color3.fromRGB(60,60,60)
+B.Position = UDim2.new(0.1,0,0.38,0)
+B.Size = UDim2.new(0.8,0,0.42,0)
+B.Text = "GOD MODE: OFF"
+B.TextColor3 = Color3.fromRGB(255,255,255)
+B.Font = Enum.Font.GothamBold
+B.TextSize = 14
+B.AutoButtonColor = false
+Instance.new("UICorner",B).CornerRadius = UDim.new(0,6)
+
+local X = Instance.new("TextButton")
+X.Parent = F
+X.BackgroundColor3 = Color3.fromRGB(60,60,60)
+X.Position = UDim2.new(0.84,0,0.02,0)
+X.Size = UDim2.new(0,22,0,22)
+X.Text = "X"
+X.TextColor3 = Color3.fromRGB(255,100,100)
+X.Font = Enum.Font.GothamBold
+X.TextSize = 14
+X.AutoButtonColor = false
+Instance.new("UICorner",X).CornerRadius = UDim.new(0,4)
+X.MouseButton1Click:Connect(function() SG:Destroy() godModeEnabled = false end)
+
+-- Draggable
+local UIS = game:GetService("UserInputService")
+local drag,sp,fp = false,nil,nil
+F.InputBegan:Connect(function(i)
+    if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+        drag = true sp = i.Position fp = F.Position
+    end
+end)
+UIS.InputChanged:Connect(function(i)
+    if drag and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
+        local d = i.Position - sp
+        F.Position = UDim2.new(fp.X.Scale,fp.X.Offset+d.X,fp.Y.Scale,fp.Y.Offset+d.Y)
+    end
+end)
+UIS.InputEnded:Connect(function(i)
+    if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then drag = false end
+end)
+
+-- Toggle God Mode
+B.MouseButton1Click:Connect(function()
+    godModeEnabled = not godModeEnabled
+    if godModeEnabled then
+        B.Text = "GOD MODE: ON"
+        B.BackgroundColor3 = Color3.fromRGB(0,170,0)
+        applyGodMode()
+    else
+        B.Text = "GOD MODE: OFF"
+        B.BackgroundColor3 = Color3.fromRGB(60,60,60)
+        if LocalPlayer.Character then
+            local h = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+            if h then
+                h.MaxHealth = 100
+                h.Health = 100
+            end
+        end
+    end
+end)
+
+-- عند تغيير الشخصية
+LocalPlayer.CharacterAdded:Connect(function()
+    if godModeEnabled then
+        applyGodMode()
+    end
+end)
