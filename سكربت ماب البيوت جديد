@@ -1,0 +1,1698 @@
+--[[
+    VC9 V3.5 - Brookhaven RP
+    تحديث: 2026
+    تم التعديل بواسطة VC9
+    جميع الحقوق محفوظة
+--]]
+
+loadstring(game:HttpGet("https://raw.githubusercontent.com/DeterDsl/Spacey-xploits/refs/heads/main/Spacey%20RedzLib.txt"))()
+
+MakeWindow({
+  Hub = {
+    Title = "VC9 V3.5 | BROOKHAVEN RP",
+    Animation = "VC9 V3.5 - 2026"
+  },
+  Key = {
+    KeySystem = false,
+    Title = "Key System",
+    Description = "VC9",
+    KeyLink = "VC9",
+    Keys = {"VC9"},
+    Notifi = {
+      Notifications = true,
+      CorrectKey = "تم تشغيل VC9 V3.5...",
+      Incorrectkey = "المفتاح غير صحيح",
+      CopyKeyLink = "تم نسخ الرابط"
+    }
+  }
+})
+
+MinimizeButton({
+  Image = "rbxassetid://17802167990",
+  Size = {42, 42},
+  Color = Color3.fromRGB(0, 0, 0),
+  Corner = true,
+  Stroke = true,
+  StrokeColor = Color3.fromRGB(255, 255, 255)
+})
+
+-- VC9 V3.5 - 2026 Update
+local soundId = "rbxassetid://1836973601"
+
+local function playSound()
+    local sound = Instance.new("Sound")
+    sound.SoundId = soundId
+    sound.Parent = game.Workspace
+    sound:Play()
+end
+
+playSound()
+
+local Main = MakeTab({Name = "VC9 V3.5"})
+
+local playerCountLabel = AddTextLabel(Main, "👥 اللاعبين: " .. #game.Players:GetPlayers())
+
+local function updatePlayerCount()
+    playerCountLabel.Text = "👥 اللاعبين: " .. #game.Players:GetPlayers()
+end
+
+game.Players.PlayerAdded:Connect(updatePlayerCount)
+game.Players.PlayerRemoving:Connect(updatePlayerCount)
+updatePlayerCount()
+
+local Label = AddTextLabel(Main, "")
+
+local function updateTime(label)
+    while true do
+        local currentTime = os.date("%H:%M:%S")
+        label.Text = "🕐 " .. currentTime
+        wait(1)
+    end
+end
+
+coroutine.wrap(updateTime)(Label)
+
+AddTextLabel(Main, {"✅ VC9 V3.5 - 2026 Update"})
+AddTextLabel(Main, {"👤 VC9 Hub"})
+AddTextLabel(Main, {"📅 Last Update: 2026"})
+AddTextLabel(Main, {"💻 Developed By: VC9"})
+AddTextLabel(Main, {"⚠️ Use Responsibly"})
+AddTextLabel(Main, {"🎮 Have Fun!"})
+
+local Main = MakeTab({Name = "Trolling"})
+
+AddTextLabel(Main, {"⚠️ استخدم بمسؤولية"})
+
+local section = AddSection(Main, {"طريقة القتل"})
+
+local killMethodDropdown = AddDropdown(Main, {
+    Name = "اختر طريقة القتل",
+    Default = "كنب",
+    Options = {"لا شيء", "كنب"},
+    Callback = function(value)
+        if value == "كنب" then
+            local args = {
+                [1] = "PickingTools",
+                [2] = "Couch"
+            }
+            game:GetService("ReplicatedStorage").RE:FindFirstChild("1Too1l"):InvokeServer(unpack(args))
+        elseif value == "لا شيء" then
+            print("لا شيء محدد")
+        end
+    end
+})
+
+local section = AddSection(Main, {"قتل اللاعبين"})
+
+local playerService = game:GetService('Players')
+local runService = game:GetService('RunService')
+local localPlayer = playerService.LocalPlayer
+local backpack = localPlayer:FindFirstChildOfClass('Backpack')
+
+local flingV14Toggle = false
+local selectedFlingPlayerV14 = nil
+local flingV14Connection
+local playerSpawnedConnection
+local spinFlingConnection
+local bodyThrust
+
+local function getPlayerList()
+    local playerList = {}
+    for _, player in ipairs(playerService:GetPlayers()) do
+        if player ~= localPlayer then
+            table.insert(playerList, player.Name)
+        end
+    end
+    return playerList
+end
+
+local function updateDropdown(dropdown)
+    UpdateDropdown(dropdown, getPlayerList())
+end
+
+local function equipCouch()
+    if backpack then
+        local couchItem = backpack:FindFirstChild("Couch")
+        if couchItem then
+            couchItem.Parent = localPlayer.Character
+            local humanoid = localPlayer.Character:FindFirstChildOfClass("Humanoid")
+            if humanoid then
+                humanoid:EquipTool(couchItem)
+            end
+        end
+    end
+end
+
+local function teleportToCoordinate()
+    local teleportPosition = Vector3.new(198, 4, 234)
+    localPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(teleportPosition)
+end
+
+local function flingV14(targetPlayerName)
+    local targetPlayer = playerService:FindFirstChild(targetPlayerName)
+    if targetPlayer and targetPlayer.Character and targetPlayer.Character:FindFirstChild("HumanoidRootPart") then
+        flingV14Connection = runService.Heartbeat:Connect(function()
+            if targetPlayer and targetPlayer.Character and targetPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                local targetPosition = targetPlayer.Character.HumanoidRootPart.CFrame
+                if toggle then
+                    localPlayer.Character.HumanoidRootPart.CFrame = targetPosition * CFrame.new(0, 2, 0)
+                else
+                    localPlayer.Character.HumanoidRootPart.CFrame = targetPosition * CFrame.new(0, -3, 0)
+                end
+                toggle = not toggle
+            end
+            
+            if targetPlayer.Character:FindFirstChild("Humanoid") and targetPlayer.Character.Humanoid.SeatPart then
+                teleportToCoordinate()
+                flingV14Connection:Disconnect()
+                flingV14Connection = nil
+            end
+        end)
+    end
+end
+
+local function onPlayerRespawned(targetPlayer)
+    if flingV14Toggle then
+        playerSpawnedConnection = targetPlayer.CharacterAdded:Connect(function()
+            wait(1)
+            if flingV14Toggle then
+                equipCouch()
+                flingV14(targetPlayer.Name)
+            end
+        end)
+    end
+end
+
+local function ensureCouchEquipped()
+    local character = localPlayer.Character
+    if character then
+        local equipped = false
+        for _, tool in ipairs(character:GetChildren()) do
+            if tool:IsA("Tool") and tool.Name == "Couch" then
+                equipped = true
+                break
+            end
+        end
+        if not equipped then
+            equipCouch()
+        end
+    end
+end
+
+local function disableCollisions(character)
+    if character and character:FindFirstChild("Head") and character:FindFirstChild("UpperTorso") and character:FindFirstChild("LowerTorso") and character:FindFirstChild("HumanoidRootPart") then
+        character.Head.CanCollide = false
+        character.UpperTorso.CanCollide = false
+        character.LowerTorso.CanCollide = false
+        character.HumanoidRootPart.CanCollide = false
+    end
+end
+
+local function resetCollisions(character)
+    if character and character:FindFirstChild("Head") and character:FindFirstChild("UpperTorso") and character:FindFirstChild("LowerTorso") and character:FindFirstChild("HumanoidRootPart") then
+        character.Head.CanCollide = true
+        character.UpperTorso.CanCollide = true
+        character.LowerTorso.CanCollide = true
+        character.HumanoidRootPart.CanCollide = true
+    end
+end
+
+local function activateSpinFling()
+    local character = localPlayer.Character or localPlayer.CharacterAdded:Wait()
+    local power = 500
+    bodyThrust = Instance.new("BodyThrust")
+    bodyThrust.Parent = character.HumanoidRootPart
+    bodyThrust.Force = Vector3.new(power, 500, power)
+    bodyThrust.Location = character.HumanoidRootPart.Position
+    spinFlingConnection = runService.Stepped:Connect(function()
+        disableCollisions(character)
+    end)
+end
+
+local function deactivateSpinFling()
+    local character = localPlayer.Character or localPlayer.CharacterAdded:Wait()
+    if spinFlingConnection then
+        spinFlingConnection:Disconnect()
+        spinFlingConnection = nil
+    end
+    if bodyThrust then
+        bodyThrust:Destroy()
+        bodyThrust = nil
+    end
+    resetCollisions(character)
+end
+
+local function onFlingV14Toggle(value)
+    flingV14Toggle = value
+    if flingV14Toggle and selectedFlingPlayerV14 then
+        local targetPlayer = playerService:FindFirstChild(selectedFlingPlayerV14)
+        if targetPlayer then
+            ensureCouchEquipped()
+            flingV14(targetPlayer.Name)
+            onPlayerRespawned(targetPlayer)
+            activateSpinFling()
+        end
+    elseif not flingV14Toggle then
+        if flingV14Connection then
+            flingV14Connection:Disconnect()
+            flingV14Connection = nil
+        end
+        if playerSpawnedConnection then
+            playerSpawnedConnection:Disconnect()
+            playerSpawnedConnection = nil
+        end
+        deactivateSpinFling()
+    end
+end
+
+local playerDropdownV14Toggle = AddDropdown(Main, {
+    Name = "اختر لاعب للفلينق [V16]",
+    Default = "",
+    Options = getPlayerList(),
+    Callback = function(playerName)
+        selectedFlingPlayerV14 = playerName
+    end
+})
+
+playerService.PlayerAdded:Connect(function()
+    updateDropdown(playerDropdownV14Toggle)
+end)
+
+playerService.PlayerRemoving:Connect(function()
+    updateDropdown(playerDropdownV14Toggle)
+end)
+
+updateDropdown(playerDropdownV14Toggle)
+
+local voidProtectionEnabled = false
+
+local function ActivateVoidProtection()
+    voidProtectionEnabled = true
+    game.Workspace.FallenPartsDestroyHeight = 0/0
+end
+
+local function DeactivateVoidProtection()
+    voidProtectionEnabled = false
+    game.Workspace.FallenPartsDestroyHeight = -9999999999999
+end
+
+AddToggle(Main, {
+    Name = "فلينق [V16]",
+    Default = false,
+    Callback = function(value)
+        onFlingV14Toggle(value)
+        if value then
+            ActivateVoidProtection()
+        else
+            DeactivateVoidProtection()
+        end
+    end
+})
+
+local section = AddSection(Main, {"مشاهدة"})
+
+function MakeNotifi(notification)
+    game.StarterGui:SetCore("SendNotification", {
+        Title = notification.Title;
+        Text = notification.Text;
+        Duration = notification.Time;
+    })
+end
+
+local viewEnabled = false
+local selectedViewPlayer = nil
+local characterAddedConnection = nil
+
+local function toggleView(enabled)
+    if enabled then
+        if selectedViewPlayer then
+            local player = selectedViewPlayer
+            if player then
+                game.Workspace.CurrentCamera.CameraSubject = player.Character
+                if characterAddedConnection then
+                    characterAddedConnection:Disconnect()
+                end
+                characterAddedConnection = player.CharacterAdded:Connect(function(character)
+                    game.Workspace.CurrentCamera.CameraSubject = character
+                end)
+                MakeNotifi({
+                    Title = "مشاهدة " .. player.Name,
+                    Text = "أنت تشاهد: " .. player.Name,
+                    Time = 6
+                })
+            end
+        end
+    else
+        if characterAddedConnection then
+            characterAddedConnection:Disconnect()
+            characterAddedConnection = nil
+        end
+        game.Workspace.CurrentCamera.CameraSubject = game.Players.LocalPlayer.Character
+    end
+end
+
+local value = ""
+
+local function findPlayerByPartialNameOrNickname(partialName)
+    value = partialName
+    for _, player in ipairs(game.Players:GetPlayers()) do
+        if player.Name:lower():find(partialName:lower(), 1, true) or (player.DisplayName and player.DisplayName:lower():find(partialName:lower(), 1, true)) then
+            return player
+        end
+    end
+    return nil
+end
+
+AddTextBox(Main, {
+    Name = "اكتب اسم اللاعب للمشاهدة",
+    Default = "",
+    PlaceholderText = "اكتب هنا",
+    ClearText = true,
+    Callback = function(value)
+        if value == "" then
+            if viewEnabled then
+                toggleView(false)
+            end
+            return
+        end
+        selectedViewPlayer = findPlayerByPartialNameOrNickname(value)
+        if selectedViewPlayer then
+            if viewEnabled then
+                toggleView(false)
+                toggleView(true)
+            end
+        end
+    end
+})
+
+AddToggle(Main, {
+    Name = "مشاهدة",
+    Default = false,
+    Callback = function(enabled)
+        viewEnabled = enabled
+        toggleView(enabled)
+    end
+})
+
+game.Players.PlayerRemoving:Connect(function(player)
+    if selectedViewPlayer == player then
+        selectedViewPlayer = nil
+        if viewEnabled then
+            toggleView(false)
+        end
+    end
+end)
+
+local function maintainView()
+    while wait() do
+        if viewEnabled and selectedViewPlayer then
+            local player = selectedViewPlayer
+            if player and game.Workspace.CurrentCamera.CameraSubject ~= player.Character then
+                game.Workspace.CurrentCamera.CameraSubject = player.Character
+            end
+        end
+    end
+end
+
+spawn(maintainView)
+
+local section = AddSection(Main, {"فلينقات | أفاتار"})
+
+AddButton(Main, {
+    Name = "تصغير الشخصية",
+    Callback = function()
+        local args = {
+            [1] = "CharacterSizeDown",
+            [2] = 4
+        }
+        game:GetService("ReplicatedStorage").RE:FindFirstChild("1Clothe1s"):FireServer(unpack(args))
+    end
+})
+
+local runService = game:GetService('RunService')
+local player = game.Players.LocalPlayer
+local connection
+local bodyThrust
+
+local function disableCollisions(character)
+    if character and character:FindFirstChild("Head") and character:FindFirstChild("UpperTorso") and character:FindFirstChild("LowerTorso") and character:FindFirstChild("HumanoidRootPart") then
+        character.Head.CanCollide = false
+        character.UpperTorso.CanCollide = false
+        character.LowerTorso.CanCollide = false
+        character.HumanoidRootPart.CanCollide = false
+    end
+end
+
+local function resetCollisions(character)
+    if character and character:FindFirstChild("Head") and character:FindFirstChild("UpperTorso") and character:FindFirstChild("LowerTorso") and character:FindFirstChild("HumanoidRootPart") then
+        character.Head.CanCollide = true
+        character.UpperTorso.CanCollide = true
+        character.LowerTorso.CanCollide = true
+        character.HumanoidRootPart.CanCollide = true
+    end
+end
+
+local function onCharacterAdded(character)
+    if connection then
+        connection:Disconnect()
+    end
+    connection = runService.Stepped:Connect(function()
+        disableCollisions(character)
+    end)
+end
+
+player.CharacterAdded:Connect(onCharacterAdded)
+if player.Character then
+    onCharacterAdded(player.Character)
+end
+
+local function activateSpinFlingV6()
+    local character = player.Character or player.CharacterAdded:Wait()
+    local power = 280
+    bodyThrust = Instance.new("BodyThrust")
+    bodyThrust.Parent = character.HumanoidRootPart
+    bodyThrust.Force = Vector3.new(power, 280, power)
+    bodyThrust.Location = character.HumanoidRootPart.Position
+    connection = runService.Stepped:Connect(function()
+        disableCollisions(character)
+    end)
+end
+
+local function deactivateSpinFlingV6()
+    local character = player.Character or player.CharacterAdded:Wait()
+    if connection then
+        connection:Disconnect()
+        connection = nil
+    end
+    if bodyThrust then
+        bodyThrust:Destroy()
+        bodyThrust = nil
+    end
+    resetCollisions(character)
+end
+
+AddToggle(Main, {
+    Name = "Spin Fling [V6]",
+    Default = false,
+    Callback = function(Value)
+        if Value then
+            activateSpinFlingV6()
+        else
+            deactivateSpinFlingV6()
+        end
+    end
+})
+
+local runService = game:GetService('RunService')
+local player = game.Players.LocalPlayer
+local connection
+local bodyThrust
+
+local function disableCollisions(character)
+    if character and character:FindFirstChild("Head") and character:FindFirstChild("UpperTorso") and character:FindFirstChild("LowerTorso") and character:FindFirstChild("HumanoidRootPart") then
+        character.Head.CanCollide = false
+        character.UpperTorso.CanCollide = false
+        character.LowerTorso.CanCollide = false
+        character.HumanoidRootPart.CanCollide = false
+    end
+end
+
+local function resetCollisions(character)
+    if character and character:FindFirstChild("Head") and character:FindFirstChild("UpperTorso") and character:FindFirstChild("LowerTorso") and character:FindFirstChild("HumanoidRootPart") then
+        character.Head.CanCollide = true
+        character.UpperTorso.CanCollide = true
+        character.LowerTorso.CanCollide = true
+        character.HumanoidRootPart.CanCollide = true
+    end
+end
+
+local function onCharacterAdded(character)
+    if connection then
+        connection:Disconnect()
+    end
+    connection = runService.Stepped:Connect(function()
+        disableCollisions(character)
+    end)
+end
+
+player.CharacterAdded:Connect(onCharacterAdded)
+if player.Character then
+    onCharacterAdded(player.Character)
+end
+
+local function activateSpinFlingV7()
+    local character = player.Character or player.CharacterAdded:Wait()
+    local power = 350
+    bodyThrust = Instance.new("BodyThrust")
+    bodyThrust.Parent = character.HumanoidRootPart
+    bodyThrust.Force = Vector3.new(power, 350, power)
+    bodyThrust.Location = character.HumanoidRootPart.Position
+    connection = runService.Stepped:Connect(function()
+        disableCollisions(character)
+    end)
+end
+
+local function deactivateSpinFlingV7()
+    local character = player.Character or player.CharacterAdded:Wait()
+    if connection then
+        connection:Disconnect()
+        connection = nil
+    end
+    if bodyThrust then
+        bodyThrust:Destroy()
+        bodyThrust = nil
+    end
+    resetCollisions(character)
+end
+
+AddToggle(Main, {
+    Name = "Spin Fling [V7]",
+    Default = false,
+    Callback = function(Value)
+        if Value then
+            activateSpinFlingV7()
+        else
+            deactivateSpinFlingV7()
+        end
+    end
+})
+
+local isToggleActive = false
+
+local function toggleEquipCouch(enable)
+    isToggleActive = enable
+    while isToggleActive do
+        for _, item in pairs(game.Players.LocalPlayer.Backpack:GetChildren()) do
+            if string.find(item.Name:lower(), "couch") then
+                item.Parent = game.Players.LocalPlayer.Character
+            end
+        end
+        wait(0.0)
+        for _, item in pairs(game.Players.LocalPlayer.Character:GetChildren()) do
+            if string.find(item.Name:lower(), "couch") then
+                item.Parent = game.Players.LocalPlayer.Backpack
+            end
+        end
+        wait(0.0)
+    end
+end
+
+AddToggle(Main, {
+    Name = "تجهيز/إلغاء كنب [V2]",
+    Default = false,
+    Callback = function(Value)
+        if Value then
+            toggleEquipCouch(true)
+        else
+            isToggleActive = false
+        end
+    end
+})
+
+local section = AddSection(Main, {"فلينق [V13] قديم"})
+
+local playerService = game:GetService('Players')
+local runService = game:GetService('RunService')
+local player = playerService.LocalPlayer
+
+local selectedPlayer = nil
+local playerDropdownV13
+
+local function getPlayerList()
+    local playerList = {}
+    for _, player in ipairs(playerService:GetPlayers()) do
+        if player ~= playerService.LocalPlayer then
+            table.insert(playerList, player.Name)
+        end
+    end
+    return playerList
+end
+
+local function updateDropdown(dropdown)
+    UpdateDropdown(dropdown, getPlayerList())
+end
+
+local function gplr(String)
+    local strl = String:lower()
+    local Found = {}
+    for _, v in pairs(playerService:GetPlayers()) do
+        if v.Name:lower():sub(1, #strl) == strl then
+            table.insert(Found, v)
+        end
+    end
+    return Found
+end
+
+local function flingPlayer(targetName)
+    local Target = gplr(targetName)
+    if Target[1] then
+        Target = Target[1]
+        local Thrust = Instance.new('BodyThrust', player.Character.HumanoidRootPart)
+        Thrust.Force = Vector3.new(999, 999, 999)
+        Thrust.Name = "FlingForce"
+        repeat
+            player.Character.HumanoidRootPart.CFrame = Target.Character.HumanoidRootPart.CFrame
+            Thrust.Location = Target.Character.HumanoidRootPart.Position
+            runService.Heartbeat:Wait()
+        until not Target.Character:FindFirstChild("Head")
+    end
+end
+
+playerDropdownV13 = AddDropdown(Main, {
+    Name = "اختر لاعب للفلينق [V13]",
+    Default = "",
+    Options = getPlayerList(),
+    Callback = function(value)
+        selectedPlayer = value
+    end
+})
+
+AddButton(Main, {
+    Name = "فلينق [V13]",
+    Callback = function()
+        if selectedPlayer then
+            flingPlayer(selectedPlayer)
+        end
+    end
+})
+
+playerService.PlayerAdded:Connect(function()
+    updateDropdown(playerDropdownV13)
+end)
+
+playerService.PlayerRemoving:Connect(function()
+    updateDropdown(playerDropdownV13)
+end)
+
+updateDropdown(playerDropdownV13)
+
+local section = AddSection(Main, {"خيارات عامة"})
+
+AddButton(Main, {
+    Name = "سحب الكل",
+    Callback = function()
+        loadstring(game:HttpGet("https://pastebin.com/raw/zqyDSUWX"))()
+    end
+})
+
+local playerService = game:GetService('Players')
+local runService = game:GetService('RunService')
+local localPlayer = playerService.LocalPlayer
+
+local flingV14Toggle = false
+local currentPlayerIndex = 1
+local flingV14Connection
+local players
+
+local function teleportToCoordinate()
+    local teleportPosition = Vector3.new(-58, 54, -183)
+    if localPlayer.Character and localPlayer.Character:FindFirstChild("HumanoidRootPart") then
+        localPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(teleportPosition)
+    end
+end
+
+local function flingPlayersInSequence()
+    if flingV14Toggle then
+        players = playerService:GetPlayers()
+        currentPlayerIndex = 1
+        flingV14Connection = runService.Heartbeat:Connect(function()
+            while players[currentPlayerIndex] == localPlayer do
+                currentPlayerIndex = currentPlayerIndex + 1
+                if currentPlayerIndex > #players then
+                    currentPlayerIndex = 1
+                end
+            end
+            local targetPlayer = players[currentPlayerIndex]
+            if targetPlayer and targetPlayer.Character and targetPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                if localPlayer.Character and localPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                    localPlayer.Character.HumanoidRootPart.CFrame = targetPlayer.Character.HumanoidRootPart.CFrame
+                    if targetPlayer.Character:FindFirstChild("Humanoid") and targetPlayer.Character.Humanoid.SeatPart then
+                        teleportToCoordinate()
+                        wait(5)
+                        currentPlayerIndex = currentPlayerIndex + 1
+                        if currentPlayerIndex > #players then
+                            currentPlayerIndex = 1
+                        end
+                    end
+                end
+            end
+        end)
+    end
+end
+
+local function onFlingV14Toggle(value)
+    flingV14Toggle = value
+    if flingV14Toggle then
+        flingPlayersInSequence()
+    else
+        if flingV14Connection then
+            flingV14Connection:Disconnect()
+            flingV14Connection = nil
+        end
+    end
+end
+
+AddToggle(Main, {
+    Name = "فلينق الكل [V0.2]",
+    Default = false,
+    Callback = onFlingV14Toggle
+})
+
+local originalPosition
+
+local function saveOriginalPosition()
+    local character = game.Players.LocalPlayer.Character
+    if character then
+        originalPosition = character.HumanoidRootPart.CFrame
+    end
+end
+
+local function teleportToOriginalPosition()
+    local character = game.Players.LocalPlayer.Character
+    if character and originalPosition then
+        character.HumanoidRootPart.CFrame = originalPosition
+    end
+end
+
+local function alarmGun()
+    saveOriginalPosition()
+    local args = {
+        [1] = "PickingTools",
+        [2] = "Sniper"
+    }
+    game:GetService("ReplicatedStorage").RE:FindFirstChild("1Too1l"):InvokeServer(unpack(args))
+    local backpack = game.Players.LocalPlayer.Backpack
+    local character = game.Players.LocalPlayer.Character
+    local sniper = backpack:FindFirstChild("Sniper") or character:FindFirstChild("Sniper")
+    if sniper then
+        game.Players.LocalPlayer.Character.Humanoid:EquipTool(sniper)
+        character.HumanoidRootPart.CFrame = CFrame.new(315, 5, 42)
+        wait(2)
+        teleportToOriginalPosition()
+    end
+end
+
+AddButton(Main, {
+    Name = "AlarmGun",
+    Description = "تجهيز القناص",
+    Callback = function()
+        alarmGun()
+    end
+})
+
+local section = AddSection(Main, {"الحماية"})
+
+AddButton(Main, {
+    Name = "تفعيل حماية الفراغ [V9]",
+    Callback = function()
+        game.Workspace.FallenPartsDestroyHeight = 0/0
+    end
+})
+
+AddToggle(Main, {
+    Name = "منع الجلوس",
+    Default = false,
+    Callback = function(Value)
+        local player = game.Players.LocalPlayer
+        local humanoid = player.Character and player.Character.Humanoid
+        if humanoid then
+            if Value then
+                humanoid:SetStateEnabled("Seated", false)
+            else
+                humanoid:SetStateEnabled("Seated", true)
+            end
+        end
+    end
+})
+
+local TeleportTab = MakeTab({Name = "التيليبورت"})
+
+AddTextLabel(TeleportTab, {"⚠️ هذه الصفحة مكتملة"})
+
+local section = AddSection(TeleportTab, {"تجاري"})
+
+AddButton(TeleportTab, {
+    Name = "تجاري 1",
+    Callback = function()
+        local plr = game.Players.LocalPlayer
+        local char = plr.Character
+        local hrp = char:FindFirstChild("HumanoidRootPart")
+        if hrp then
+            hrp.CFrame = CFrame.new(-242.68215942382812, 89.68680572509766, -549.6495361328125)
+        end
+    end
+})
+
+AddButton(TeleportTab, {
+    Name = "تجاري 2",
+    Callback = function()
+        local plr = game.Players.LocalPlayer
+        local char = plr.Character
+        local hrp = char:FindFirstChild("HumanoidRootPart")
+        if hrp then
+            hrp.CFrame = CFrame.new(-630.480712890625, 26.586822509765625, 365.14093017578125)
+        end
+    end
+})
+
+local section = AddSection(TeleportTab, {"الأماكن"})
+
+AddButton(TeleportTab, {
+    Name = "خلف المباني",
+    Callback = function()
+        game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(192, 4, 272)
+    end
+})
+
+AddButton(TeleportTab, {
+    Name = "المركز",
+    Callback = function()
+        game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(136, 4, 117)
+    end
+})
+
+AddButton(TeleportTab, {
+    Name = "المجرم",
+    Callback = function()
+        game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(-119, -28, 235)
+    end
+})
+
+AddButton(TeleportTab, {
+    Name = "البيت المهجور",
+    Callback = function()
+        game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(986, 4, 63)
+    end
+})
+
+AddButton(TeleportTab, {
+    Name = "الوكالة",
+    Callback = function()
+        game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(672, 4, -296)
+    end
+})
+
+AddButton(TeleportTab, {
+    Name = "المكان السري",
+    Callback = function()
+        game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(505, -75, 143)
+    end
+})
+
+AddButton(TeleportTab, {
+    Name = "المدرسة",
+    Callback = function()
+        game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(-312, 4, 211)
+    end
+})
+
+AddButton(TeleportTab, {
+    Name = "المطعم",
+    Callback = function()
+        game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(161, 8, 52)
+    end
+})
+
+AddButton(TeleportTab, {
+    Name = "البداية",
+    Callback = function()
+        game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(-26, 4, -23)
+    end
+})
+
+AddButton(TeleportTab, {
+    Name = "المستشفى",
+    Callback = function()
+        game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(-309, 4, 71)
+    end
+})
+
+AddButton(TeleportTab, {
+    Name = "القوس",
+    Callback = function()
+        game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(-589, 141, -59)
+    end
+})
+
+AddButton(TeleportTab, {
+    Name = "الوكالة 2",
+    Callback = function()
+        game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(179, 4, -464)
+    end
+})
+
+AddButton(TeleportTab, {
+    Name = "الغرفة السرية",
+    Callback = function()
+        game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(0, 4, -495)
+    end
+})
+
+AddButton(TeleportTab, {
+    Name = "الغرفة السرية 2",
+    Callback = function()
+        game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(-343, 4, -613)
+    end
+})
+
+AddButton(TeleportTab, {
+    Name = "الجزيرة",
+    Callback = function()
+        game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(-1925, 23, 127)
+    end
+})
+
+AddButton(TeleportTab, {
+    Name = "المطار",
+    Callback = function()
+        game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(310, 5, 31)
+    end
+})
+
+AddButton(TeleportTab, {
+    Name = "مركز الفنادق",
+    Callback = function()
+        game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(182, 4, 150)
+    end
+})
+
+AddButton(TeleportTab, {
+    Name = "المنازل السفلية",
+    Callback = function()
+        game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(63, 35, 410)
+    end
+})
+
+AddButton(TeleportTab, {
+    Name = "الجبل",
+    Callback = function()
+        game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(-670, 251, 765)
+    end
+})
+
+AddButton(TeleportTab, {
+    Name = "فوق المدرسة",
+    Callback = function()
+        game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(-370, 50, 173)
+    end
+})
+
+local Main = MakeTab({Name = "الأدوات"})
+
+AddTextLabel(Main, {"⚠️ هذه الصفحة مكتملة"})
+
+AddButton(Main, {
+    Name = "بطاقة الوكالة",
+    Callback = function()
+        local args = {"PickingTools", "KeyCardDarkGreen"}
+        game:GetService("ReplicatedStorage").RE:FindFirstChild("1Too1l"):InvokeServer(unpack(args))
+    end
+})
+
+AddButton(Main, {
+    Name = "بطاقة الكهرباء",
+    Callback = function()
+        local args = {"PickingTools", "PowerKeyCard"}
+        game:GetService("ReplicatedStorage").RE:FindFirstChild("1Too1l"):InvokeServer(unpack(args))
+    end
+})
+
+AddButton(Main, {
+    Name = "القوس",
+    Callback = function()
+        local args = {"PickingTools", "Arch"}
+        game:GetService("ReplicatedStorage").RE:FindFirstChild("1Too1l"):InvokeServer(unpack(args))
+    end
+})
+
+AddButton(Main, {
+    Name = "كريستال 1",
+    Callback = function()
+        local args = {"PickingTools", "Crystals"}
+        game:GetService("ReplicatedStorage").RE:FindFirstChild("1Too1l"):InvokeServer(unpack(args))
+    end
+})
+
+AddButton(Main, {
+    Name = "كريستال 2",
+    Callback = function()
+        local args = {"PickingTools", "Crystal"}
+        game:GetService("ReplicatedStorage").RE:FindFirstChild("1Too1l"):InvokeServer(unpack(args))
+    end
+})
+
+AddButton(Main, {
+    Name = "كتاب الوكالة",
+    Callback = function()
+        local args = {"PickingTools", "AgencyBook"}
+        game:GetService("ReplicatedStorage").RE:FindFirstChild("1Too1l"):InvokeServer(unpack(args))
+    end
+})
+
+AddButton(Main, {
+    Name = "مفتاح قديم",
+    Callback = function()
+        local args = {"PickingTools", "OldKey"}
+        game:GetService("ReplicatedStorage").RE:FindFirstChild("1Too1l"):InvokeServer(unpack(args))
+    end
+})
+
+AddButton(Main, {
+    Name = "بندقية هجومية",
+    Callback = function()
+        local args = {"PickingTools", "Assault"}
+        game:GetService("ReplicatedStorage").RE:FindFirstChild("1Too1l"):InvokeServer(unpack(args))
+    end
+})
+
+AddButton(Main, {
+    Name = "شوتجن",
+    Callback = function()
+        local args = {"PickingTools", "Shotgun"}
+        game:GetService("ReplicatedStorage").RE:FindFirstChild("1Too1l"):InvokeServer(unpack(args))
+    end
+})
+
+AddButton(Main, {
+    Name = "كنب",
+    Callback = function()
+        local args = {"PickingTools", "Couch"}
+        game:GetService("ReplicatedStorage").RE:FindFirstChild("1Too1l"):InvokeServer(unpack(args))
+    end
+})
+
+local Main = MakeTab({Name = "السيارة"})
+
+AddTextLabel(Main, {"⚠️ هذه الصفحة مكتملة"})
+
+local section = AddSection(Main, {"موسيقى السيارة"})
+
+local musicTextBox = AddTextBox(Main, {
+    Name = "معرف الموسيقى",
+    Default = "",
+    TextDisappear = false,
+    PlaceholderText = "أدخل معرف الموسيقى",
+    ClearText = true,
+    Callback = function(value)
+        musicId = value
+    end
+})
+
+AddButton(Main, {
+    Name = "تشغيل موسيقى",
+    Description = "تشغيل موسيقى في السيارة",
+    Callback = function()
+        if musicId and musicId ~= "" then
+            local args = {"PickingCarMusicText", musicId}
+            game:GetService("ReplicatedStorage").RE:FindFirstChild("1Player1sCa1r"):FireServer(unpack(args))
+        end
+    end
+})
+
+local speedTextBox = AddTextBox(Main, {
+    Name = "سرعة السيارة",
+    Default = "",
+    TextDisappear = false,
+    PlaceholderText = "أدخل السرعة",
+    ClearText = true,
+    Callback = function(value)
+        carSpeed = tonumber(value)
+    end
+})
+
+AddButton(Main, {
+    Name = "تطبيق السرعة",
+    Description = "تحديد سرعة السيارة",
+    Callback = function()
+        if carSpeed and carSpeed > 0 then
+            local args = {"PlayerGiveSpeedLower", tostring(carSpeed)}
+            game:GetService("ReplicatedStorage").RE:FindFirstChild("1Player1sCa1r"):FireServer(unpack(args))
+        end
+    end
+})
+
+local section = AddSection(Main, {"روبلكس فيه أخطاء [قد لا يعمل]"})
+
+AddButton(Main, {
+    Name = "نص في الشاحنة VC9",
+    Callback = function()
+        local args = {"ReturningSemiName", "VC9 V3.5 2026"}
+        game:GetService("ReplicatedStorage").RE:FindFirstChild("1Cemeter1y"):FireServer(unpack(args))
+    end
+})
+
+AddButton(Main, {
+    Name = "نص في الشاحنة السيرفر مسيطر",
+    Callback = function()
+        local args = {"ReturningSemiName", "VC9 V3.5 | 2026 Update"}
+        game:GetService("ReplicatedStorage").RE:FindFirstChild("1Cemeter1y"):FireServer(unpack(args))
+    end
+})
+
+local section = AddSection(Main, {"نص متكرر"})
+
+local isLooping = false
+
+local function toggleLoopingTrocarTexto(Value)
+    isLooping = Value
+    if isLooping then
+        while isLooping do
+            local args = {"ReturningSemiName", "VC9 V3.5"}
+            game:GetService("ReplicatedStorage").RE:FindFirstChild("1Cemeter1y"):FireServer(unpack(args))
+            wait(1)
+            args[2] = "2026 UPDATE"
+            game:GetService("ReplicatedStorage").RE:FindFirstChild("1Cemeter1y"):FireServer(unpack(args))
+            wait(1)
+        end
+    end
+end
+
+AddToggle(Main, {
+    Name = "نص متكرر 1",
+    Default = false,
+    Callback = toggleLoopingTrocarTexto
+})
+
+local section = AddSection(Main, {"لا تضغط كثيراً [قد تنطرد]"})
+
+AddButton(Main, {
+    Name = "سباون باص المدرسة",
+    Callback = function()
+        local args = {"PickingCar", "SchoolBus"}
+        game:GetService("ReplicatedStorage").RE:FindFirstChild("1Ca1r"):FireServer(unpack(args))
+    end
+})
+
+AddButton(Main, {
+    Name = "سباون شاحنة",
+    Callback = function()
+        local args = {"PickingCar", "Semi"}
+        game:GetService("ReplicatedStorage").RE:FindFirstChild("1Ca1r"):FireServer(unpack(args))
+    end
+})
+
+AddButton(Main, {
+    Name = "سباون قارب عسكري",
+    Callback = function()
+        local args = {"PickingBoat", "MilitaryBoatFree"}
+        game:GetService("ReplicatedStorage").RE:FindFirstChild("1Ca1r"):FireServer(unpack(args))
+    end
+})
+
+local Main = MakeTab({Name = "المنزل"})
+
+AddTextLabel(Main, {"⚠️ هذه الصفحة مكتملة"})
+
+local section = AddSection(Main, {"تعديلات المنزل"})
+
+local houseBioMessage = ""
+
+AddTextBox(Main, {
+    Name = "أدخل بايو المنزل",
+    Default = "",
+    PlaceholderText = "اكتب رسالة بايو المنزل",
+    ClearText = true,
+    Callback = function(value)
+        houseBioMessage = value
+    end
+})
+
+AddButton(Main, {
+    Name = "إضافة بايو المنزل",
+    Callback = function()
+        if houseBioMessage and houseBioMessage ~= "" then
+            local args = {"BusinessName", houseBioMessage}
+            game:GetService("ReplicatedStorage").RE:FindFirstChild("1RPHous1eEven1t"):FireServer(unpack(args))
+        end
+    end
+})
+
+AddButton(Main, {
+    Name = "فتح/قفل الأبواب",
+    Callback = function()
+        local args = {"LockDoors"}
+        game:GetService("ReplicatedStorage").RE:FindFirstChild("1Player1sHous1e"):FireServer(unpack(args))
+    end
+})
+
+AddButton(Main, {
+    Name = "تشغيل النار",
+    Callback = function()
+        local args = {"PlayerWantsFireOnFirePassNotShowingAnyone"}
+        game:GetService("ReplicatedStorage").RE:FindFirstChild("1Player1sHous1e"):FireServer(unpack(args))
+    end
+})
+
+AddButton(Main, {
+    Name = "إطفاء النار",
+    Callback = function()
+        local args = {"PlayerWantsFireOffFirePass"}
+        game:GetService("ReplicatedStorage").RE:FindFirstChild("1Player1sHous1e"):FireServer(unpack(args))
+    end
+})
+
+local section = AddSection(Main, {"صلاحيات المنزل"})
+
+local a = "0"
+
+local function onTextBoxInput(value)
+    a = value
+end
+
+AddTextBox(Main, {
+    Name = "أدخل رقم المنزل",
+    Default = "",
+    PlaceholderText = "أدخل رقم المنزل",
+    ClearText = true,
+    Callback = onTextBoxInput
+})
+
+local function executePermissionCode()
+    local args = {"GivePermissionLoopToServer", game.Players.LocalPlayer, tonumber(a)}
+    local event = game:GetService("ReplicatedStorage"):FindFirstChild("RE"):FindFirstChild("1Playe1rTrigge1rEven1t")
+    if event then
+        event:FireServer(unpack(args))
+    end
+end
+
+AddButton(Main, {
+    Name = "الحصول على صلاحية المنزل",
+    Callback = executePermissionCode
+})
+
+local Main = MakeTab({Name = "الأفاتار"})
+
+AddTextLabel(Main, {"⚠️ هذه الصفحة مكتملة"})
+
+local section = AddSection(Main, {"سكن قوس قزح"})
+
+local colors = {
+    "Earth green",
+    "Magenta",
+    "Maroon",
+    "Toothpaste",
+    "Institutional white"
+}
+
+local isAutoColorEnabled = false
+
+local function AutoColorToggle(toggleValue)
+    isAutoColorEnabled = toggleValue
+    if not toggleValue then return end
+    local index = 1
+    while isAutoColorEnabled do
+        local args = {"skintone", colors[index]}
+        game:GetService("ReplicatedStorage").RE:FindFirstChild("1Updat1eAvata1r"):FireServer(unpack(args))
+        index = index % #colors + 1
+        wait(2)
+    end
+end
+
+AddToggle(Main, {
+    Name = "سكن قوس قزح",
+    Default = false,
+    Callback = function(Value)
+        AutoColorToggle(Value)
+    end
+})
+
+local section = AddSection(Main, {"دومينوس"})
+
+AddButton(Main, {
+    Name = "دومينوس أرجواني",
+    Callback = function()
+        local args = {"wear", 16573494434}
+        game:GetService("ReplicatedStorage").RE:FindFirstChild("1Updat1eAvata1r"):FireServer(unpack(args))
+    end
+})
+
+AddButton(Main, {
+    Name = "دومينوس ذهبي",
+    Callback = function()
+        local args = {"wear", 16696910487}
+        game:GetService("ReplicatedStorage").RE:FindFirstChild("1Updat1eAvata1r"):FireServer(unpack(args))
+    end
+})
+
+AddButton(Main, {
+    Name = "دومينوس أسود",
+    Callback = function()
+        local args = {"wear", 3154654707}
+        game:GetService("ReplicatedStorage").RE:FindFirstChild("1Updat1eAvata1r"):FireServer(unpack(args))
+    end
+})
+
+AddButton(Main, {
+    Name = "دومينوس أبيض",
+    Callback = function()
+        local args = {"wear", 21070012}
+        game:GetService("ReplicatedStorage").RE:FindFirstChild("1Updat1eAvata1r"):FireServer(unpack(args))
+    end
+})
+
+AddButton(Main, {
+    Name = "دومينوس أخضر",
+    Callback = function()
+        local args = {"wear", 96103379}
+        game:GetService("ReplicatedStorage").RE:FindFirstChild("1Updat1eAvata1r"):FireServer(unpack(args))
+    end
+})
+
+local section = AddSection(Main, {"بلا رأس"})
+
+AddButton(Main, {
+    Name = "بلا رأس",
+    Callback = function()
+        local args = {"CharacterChange", {1,1,1,1,1,134082579}, "VC9"}
+        game:GetService("ReplicatedStorage").RE:FindFirstChild("1Avata1rOrigina1l"):FireServer(unpack(args))
+    end
+})
+
+local Main = MakeTab({Name = "سكربتات"})
+
+AddTextLabel(Main, {"تنفيذ سكربتات"})
+
+AddButton(Main, {
+    Name = "Shiftlock",
+    Callback = function()
+        loadstring(game:HttpGet("https://pastebin.com/raw/MdeBwdNr"))()
+    end
+})
+
+AddButton(Main, {
+    Name = "Systembroken",
+    Callback = function()
+        loadstring(game:HttpGet("https://scriptblox.com/raw/Ragdoll-Engine-BEST-SCRIPT-WORKING-SystemBroken-7544"))()
+    end
+})
+
+AddButton(Main, {
+    Name = "Ghost Hub",
+    Callback = function()
+        loadstring(game:HttpGet("https://scriptblox.com/raw/Universal-Script-X-Ghost-Hub-X-7595"))()
+    end
+})
+
+AddButton(Main, {
+    Name = "Fly",
+    Callback = function()
+        loadstring(game:HttpGet('https://pastebin.com/raw/LbWnT2DT', true))()
+    end
+})
+
+AddButton(Main, {
+    Name = "Vfly",
+    Callback = function()
+        loadstring(game:HttpGet("https://scriptblox.com/raw/Universal-Script-Mobile-vfly-by-Warrior-roberr-8993"))()
+    end
+})
+
+AddButton(Main, {
+    Name = "Spin Fling GUI",
+    Callback = function()
+        loadstring(game:HttpGet('https://pastebin.com/raw/r97d7dS0', true))()
+    end
+})
+
+AddButton(Main, {
+    Name = "Julhub",
+    Callback = function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/JulHubz/JulHub/main/JulHub"))()
+    end
+})
+
+AddButton(Main, {
+    Name = "Redzhub",
+    Callback = function()
+        loadstring(game:HttpGet("https://scriptblox.com/raw/Brookhaven-RP-RedZHub-9326"))()
+    end
+})
+
+MakeNotifi({
+    Title = "VC9 V3.5",
+    Text = "✅ تم تشغيل VC9 V3.5 - تحديث 2026",
+    Time = 10
+})
+
+function MakeNotifi(notification)
+    game.StarterGui:SetCore("SendNotification", {
+        Title = notification.Title;
+        Text = notification.Text;
+        Duration = notification.Time;
+    })
+end
+
+function SendPlayerNotification(player, action)
+    local message = ""
+    if action == "entered" then
+        message = "👋 " .. player.Name .. " دخل"
+    elseif action == "left" then
+        message = "🚪 " .. player.Name .. " خرج"
+    end
+    MakeNotifi({
+        Title = "VC9 V3.5",
+        Text = message,
+        Time = 10
+    })
+end
+
+game.Players.PlayerAdded:Connect(function(player)
+    SendPlayerNotification(player, "entered")
+end)
+
+game.Players.PlayerRemoving:Connect(function(player)
+    SendPlayerNotification(player, "left")
+end)
+
+local CmdsTab = MakeTab({Name = "أوامر الأدمن"})
+
+AddTextLabel(CmdsTab, {"هذه الصفحة مكتملة"})
+
+local sliderSpeed = AddSlider(CmdsTab, {
+    Name = "السرعة",
+    MinValue = 10,
+    MaxValue = 500,
+    Default = 25,
+    Increase = 1,
+    Callback = function(value)
+        local player = game.Players.LocalPlayer
+        local character = player.Character
+        if character then
+            local humanoid = character:FindFirstChildOfClass("Humanoid")
+            if humanoid then
+                humanoid.WalkSpeed = value
+            end
+        end
+    end
+})
+
+local sliderJumpPower = AddSlider(CmdsTab, {
+    Name = "قوة القفز",
+    MinValue = 50,
+    MaxValue = 500,
+    Default = 100,
+    Increase = 5,
+    Callback = function(value)
+        local player = game.Players.LocalPlayer
+        local character = player.Character
+        if character then
+            local humanoid = character:FindFirstChildOfClass("Humanoid")
+            if humanoid then
+                humanoid.JumpPower = value
+            end
+        end
+    end
+})
+
+AddButton(CmdsTab, {
+    Name = "استعادة السرعات",
+    Callback = function()
+        local player = game.Players.LocalPlayer
+        local character = player.Character
+        if character then
+            local humanoid = character:FindFirstChildOfClass("Humanoid")
+            if humanoid then
+                humanoid.WalkSpeed = 16
+                humanoid.JumpPower = 50
+            end
+        end
+    end
+})
+
+local function giveSpeedtool()
+    local player = game.Players.LocalPlayer
+    local tool = Instance.new("Tool")
+    tool.RequiresHandle = false
+    tool.Name = "أداة السرعة"
+    tool.Equipped:Connect(function()
+        player.Character.Humanoid.WalkSpeed = 200
+        tool.Name = "إيقاف السرعة"
+    end)
+    tool.Unequipped:Connect(function()
+        player.Character.Humanoid.WalkSpeed = 16
+        tool.Name = "تشغيل السرعة"
+    end)
+    tool.Parent = player.Backpack
+end
+
+AddButton(CmdsTab, {
+    Name = "أداة السرعة",
+    Callback = function()
+        giveSpeedtool()
+    end
+})
+
+local section = AddSection(CmdsTab, {"أدوات المطور"})
+
+AddButton(CmdsTab, {
+    Name = "فتح كونسول المطور",
+    Callback = function()
+        game:GetService("StarterGui"):SetCore("DevConsoleVisible", true)
+    end
+})
+
+local kickMessage = ""
+
+AddTextBox(CmdsTab, {
+    Name = "رسالة الطرد",
+    Default = "",
+    PlaceholderText = "اكتب رسالة الطرد",
+    ClearText = true,
+    Callback = function(Value)
+        kickMessage = Value
+    end
+})
+
+AddButton(CmdsTab, {
+    Name = "طرد [برسالة]",
+    Callback = function()
+        if kickMessage and kickMessage ~= "" then
+            game.Players.LocalPlayer:Kick(kickMessage)
+        end
+    end
+})
+
+local section = AddSection(CmdsTab, {"أوامر"})
+
+AddButton(CmdsTab, {
+    Name = "أداة التيليبورت",
+    Callback = function()
+        local player = game.Players.LocalPlayer
+        local mouse = player:GetMouse()
+        local function createTeleportTool()
+            local tool = Instance.new("Tool")
+            tool.RequiresHandle = false
+            tool.Name = "أداة التيليبورت - VC9"
+            tool.Activated:Connect(function()
+                local hitPos = mouse.Hit.p + Vector3.new(0, 2.5, 0)
+                player.Character.HumanoidRootPart.CFrame = CFrame.new(hitPos)
+            end)
+            tool.Parent = player.Backpack
+        end
+        createTeleportTool()
+        player.CharacterAdded:Connect(function()
+            wait(0.1)
+            createTeleportTool()
+        end)
+    end
+})
+
+local infiniteJumpEnabled = false
+local infiniteJumpConnection
+
+AddToggle(CmdsTab, {
+    Name = "قفز لا نهائي",
+    Default = false,
+    Callback = function(value)
+        infiniteJumpEnabled = value
+        if not infiniteJumpConnection then
+            infiniteJumpConnection = game:GetService("UserInputService").JumpRequest:Connect(function()
+                if infiniteJumpEnabled then
+                    local player = game.Players.LocalPlayer
+                    local character = player.Character
+                    if character and character:FindFirstChildOfClass("Humanoid") then
+                        character:FindFirstChildOfClass("Humanoid"):ChangeState("Jumping")
+                    end
+                end
+            end)
+        end
+    end
+})
+
+local noclipEnabled = false
+local runService = game:GetService("RunService")
+
+local function setCharacterCanCollide(character, canCollide)
+    for _, part in ipairs(character:GetDescendants()) do
+        if part:IsA("BasePart") then
+            part.CanCollide = canCollide
+        end
+    end
+end
+
+AddToggle(CmdsTab, {
+    Name = "NoClip",
+    Default = false,
+    Callback = function(value)
+        noclipEnabled = value
+        local player = game.Players.LocalPlayer
+        local character = player.Character
+        if noclipEnabled then
+            noclipLoop = runService.Stepped:Connect(function()
+                if character then
+                    setCharacterCanCollide(character, false)
+                end
+            end)
+        else
+            if noclipLoop then noclipLoop:Disconnect() end
+            if character then setCharacterCanCollide(character, true) end
+        end
+    end
+})
+
+local section = AddSection(CmdsTab, {"أسماء وهمية [قد لا تعمل]"})
+
+local Looping = false
+
+AddToggle(CmdsTab, {
+    Name = "اسم VC9 متكرر",
+    Default = false,
+    Callback = function(Value)
+        Looping = Value
+        if Looping then
+            while Looping do
+                game:GetService("ReplicatedStorage").RE["1RPNam1eTex1t"]:FireServer("RolePlayBio", "VC9 V3.5 2026")
+                wait(0.0)
+                game:GetService("ReplicatedStorage").RE["1RPNam1eTex1t"]:FireServer("RolePlayBio", "")
+                wait(0.0)
+            end
+        end
+    end
+})
+
+local Looping = false
+
+AddToggle(CmdsTab, {
+    Name = "اسم النظام متكرر",
+    Default = false,
+    Callback = function(Value)
+        Looping = Value
+        if Looping then
+            while Looping do
+                game:GetService("ReplicatedStorage").RE["1RPNam1eTex1t"]:FireServer("RolePlayBio", "VC9 SYSTEM RUN")
+                wait(0.0)
+                game:GetService("ReplicatedStorage").RE["1RPNam1eTex1t"]:FireServer("RolePlayBio", "")
+                wait(0.0)
+            end
+        end
+    end
+})
+
+-- VC9 V3.5 - 2026 Auto Execute
+local function AutoExecute()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/Xtentacion178/Iys/main/Dbbd"))()
+end
+
+AutoExecute()
+
+-- End of VC9 V3.5 - 2026
